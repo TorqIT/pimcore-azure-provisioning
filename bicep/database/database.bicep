@@ -31,6 +31,8 @@ param virtualNetworkName string
 param virtualNetworkPrivateEndpointsSubnetName string
 param privateEndpointName string
 param privateDnsZoneForDatabaseId string
+@allowed(['Enabled', 'Disabled'])
+param publicNetworkAccess string
 
 // Optional metric alerts provisioning
 param provisionMetricAlerts bool
@@ -47,7 +49,7 @@ resource privateEndpointsSubnet 'Microsoft.Network/virtualNetworks/subnets@2022-
 }
 
 resource databaseServer 'Microsoft.DBforMySQL/flexibleServers@2023-12-30' = {
-  //checkov:skip=CKV_AZURE_53: public network access is intentionally enabled to support firewall-based integrations alongside the private endpoint
+  //checkov:skip=CKV_AZURE_53: public network access stays enabled by default for firewall-based integrations; set databasePublicNetworkAccess to Disabled per environment
   //checkov:skip=CKV_AZURE_94: geo-redundant backup is intentionally parameterizable; callers set this based on environment requirements
   //checkov:skip=CKV_AZURE_96: infrastructure encryption property does not exist on MySQL Flexible Server; check incorrectly applied from Azure SQL
   name: serverName
@@ -64,7 +66,7 @@ resource databaseServer 'Microsoft.DBforMySQL/flexibleServers@2023-12-30' = {
       storageSizeGB: storageSizeGB
     }
     network: {
-      publicNetworkAccess: 'Enabled'
+      publicNetworkAccess: publicNetworkAccess
       privateDnsZoneResourceId: privateDnsZoneForDatabaseId
     }
     backup: {
