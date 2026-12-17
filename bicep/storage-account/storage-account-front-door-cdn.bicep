@@ -11,12 +11,14 @@ param ipRules array
 resource storageAccount 'Microsoft.Storage/storageAccounts@2025-08-01' existing = {
   name: storageAccountName
 }
+@description('Expiry (ISO8601) for the Front Door storage SAS. Defaults to 1 year from deployment; re-deploy to rotate.')
+param storageSasExpiry string = dateTimeAdd(utcNow(), 'P1Y')
 var storageAccountSasToken string|null = storageAccount.listAccountSas('2022-09-01', {
   signedServices: 'b' // blob
-  signedResourceTypes: 'co' // container + object
-  signedPermission: 'rl' // read + list
+  signedResourceTypes: 'o' // object only (no container-level list/ops)
+  signedPermission: 'r' // read only (was read+list)
   signedStart: '2025-01-01T00:00:00Z' // start date in the past
-  signedExpiry: '9999-12-31T23:59:59Z' // effectively permanent
+  signedExpiry: storageSasExpiry
   signedProtocol: 'https'
 }).accountSasToken
 
