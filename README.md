@@ -94,6 +94,10 @@ The provisioning script will automatically configure the following backups:
 
 Note that all backups are stored using Local Redundancy (see https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy#locally-redundant-storage for more information).
 
+## n8n
+
+With `provisionN8N` set, n8n gives the owner account to whoever opens a new instance first, and its users can run code inside the virtual network. Before the first provisioning, set `n8nContainerAppIpSecurityRestrictions` to the addresses that need the editor and any systems that call n8n webhooks (same format as `phpContainerAppIpSecurityRestrictions`), or set `n8nContainerAppExternal` to `false` if only other Container Apps in the environment call n8n. Create the owner account as soon as provisioning finishes.
+
 ## Configuring CI/CD
 
 See https://github.com/TorqIT/pimcore-github-actions-workflows for examples of GitHub Actions workflows that can be used to deploy to Container Apps.

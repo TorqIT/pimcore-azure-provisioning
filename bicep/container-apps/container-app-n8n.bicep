@@ -18,6 +18,10 @@ param memory string
 param minReplicas int
 param maxReplicas int
 param customDomains array
+@description('False limits ingress to the Container Apps environment, so the n8n editor is not reachable from outside it')
+param isExternal bool
+@description('Same format as the PHP app\'s ipSecurityRestrictions. Webhook callers must be allowed too.')
+param ipSecurityRestrictions array
 
 param databaseServerName string
 param databaseName string
@@ -146,6 +150,11 @@ module scaleRules './scale-rules/container-app-scale-rules.bicep' = {
   }
 }
 
+// Managed certificates for custom domains need DigiCert's validation IPs allowed (see container-app-php.bicep)
+var ipSecurityRestrictionsConsolidated = (!empty(ipSecurityRestrictions) && isExternal)
+  ? (ipSecurityRestrictions[0].action == 'Allow' ? concat(ipSecurityRestrictions, loadJsonContent('digicert-ip-allowances.json')) : ipSecurityRestrictions)
+  : null
+
 resource n8nContainerApp 'Microsoft.App/containerApps@2024-10-02-preview' = {
   name: containerAppName
   dependsOn: [storageMount]
@@ -161,7 +170,7 @@ resource n8nContainerApp 'Microsoft.App/containerApps@2024-10-02-preview' = {
     configuration: {
       activeRevisionsMode: 'Single'
       ingress: {
-        external: true
+        external: isExternal
         allowInsecure: false
         targetPort: 5678
         customDomains: [for i in range(0, length(customDomains)): {
@@ -169,6 +178,7 @@ resource n8nContainerApp 'Microsoft.App/containerApps@2024-10-02-preview' = {
             bindingType: 'SniEnabled'
             certificateId: certificates[i].id
         }]
+        ipSecurityRestrictions: ipSecurityRestrictionsConsolidated
       }
       secrets: [databasePasswordSecret]
     }
