@@ -7,6 +7,9 @@ param cpuCores string
 param memory string
 @description('Sets the maxmemory setting on the redis-server binary')
 param maxMemorySetting string
+@secure()
+@description('Password for Redis AUTH (requirepass). Supply via a Key Vault-backed secret.')
+param redisPassword string
 
 resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
   name: containerAppsEnvironmentName
@@ -20,6 +23,12 @@ resource redisContainerApp 'Microsoft.App/containerApps@2024-10-02-preview' = {
     managedEnvironmentId: containerAppsEnvironmentId
     configuration: {
       activeRevisionsMode: 'Single'
+      secrets: [
+        {
+          name: 'redis-password'
+          value: redisPassword
+        }
+      ]
       ingress: {
         targetPort: 6379
         external: false
@@ -32,11 +41,16 @@ resource redisContainerApp 'Microsoft.App/containerApps@2024-10-02-preview' = {
         {
           name: 'redis'
           image: 'docker.io/redis:8.12.0-alpine'
+          env: [
+            {
+              name: 'REDIS_PASSWORD'
+              secretRef: 'redis-password'
+            }
+          ]
           command: [
-            'redis-server'
-            '--maxmemory ${maxMemorySetting}'
-            '--maxmemory-policy volatile-lru'
-            '--save ""'
+            'sh'
+            '-c'
+            'redis-server --maxmemory ${maxMemorySetting} --maxmemory-policy volatile-lru --save "" --requirepass "$REDIS_PASSWORD"'
           ]
           resources: {
             cpu: json(cpuCores)
