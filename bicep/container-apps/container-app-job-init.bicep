@@ -29,7 +29,9 @@ param runPimcoreInstall bool
 @secure()
 param storageAccountKeySecret object
 
+@secure()
 param databasePasswordSecret object
+@secure()
 param databaseUrlSecret object
 param pimcoreAdminPasswordSecretName string
 

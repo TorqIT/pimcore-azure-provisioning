@@ -10,6 +10,7 @@ param memory string
 param managedIdentityId string
 param internalIngress bool
 
+@secure()
 param databasePasswordSecret object
 @secure()
 param databaseUrlSecret object
