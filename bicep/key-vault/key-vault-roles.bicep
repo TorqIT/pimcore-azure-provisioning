@@ -19,3 +19,5 @@ resource keyVaultSecretsOfficerRoleAssignment 'Microsoft.Authorization/roleAssig
     principalType: principalType == 'user' ? 'User' : 'ServicePrincipal'
   }
 }
+
+output roleAssignmentId string = keyVaultSecretsOfficerRoleAssignment.id

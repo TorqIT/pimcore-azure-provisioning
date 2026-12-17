@@ -53,7 +53,7 @@ then
     SP_JSON=$(az ad sp create-for-rbac --display-name $SERVICE_PRINCIPAL_NAME --output json)
     SP_APP_ID=$(echo "$SP_JSON" | jq -r '.appId')
     SP_PASSWORD=$(echo "$SP_JSON" | jq -r '.password')
-    if ! az keyvault secret set --vault-name "$KEY_VAULT_NAME" --name "deploy-sp-password" --value "$SP_PASSWORD" --output none; then
+    if ! az keyvault secret set --vault-name "$KEY_VAULT_NAME" --name "deploy-sp-password" --file <(printf '%s' "$SP_PASSWORD") --output none; then
       unset SP_JSON SP_PASSWORD
       echo "ERROR: failed to store the service principal secret in Key Vault '$KEY_VAULT_NAME'." >&2
       exit 1
