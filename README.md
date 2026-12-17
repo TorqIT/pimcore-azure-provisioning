@@ -94,6 +94,10 @@ The provisioning script will automatically configure the following backups:
 
 Note that all backups are stored using Local Redundancy (see https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy#locally-redundant-storage for more information).
 
+## Front Door CDN
+
+Setting `storageAccountProvisionFrontDoorCdn` to `true` puts an Azure Front Door CDN in front of the assets container. Front Door reads the container with a read-only SAS token scoped to that container, which expires one year after the last full provisioning (`provision.sh`; `provision-quick.sh` skips the CDN). Re-run `provision.sh` at least once a year to issue a new token, or the CDN starts returning errors for every asset.
+
 ## Configuring CI/CD
 
 See https://github.com/TorqIT/pimcore-github-actions-workflows for examples of GitHub Actions workflows that can be used to deploy to Container Apps.

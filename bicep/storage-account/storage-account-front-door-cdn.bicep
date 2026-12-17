@@ -7,20 +7,21 @@ param storageAccountAssetsContainerName string
 
 param ipRules array
 
-// Generate a SAS token allowing the Front Door to connect securely to the Storage Account
+@description('Expiry (ISO 8601) of the SAS that Front Door uses to read the assets container. Defaults to one year after the deployment, so a full provisioning rotates it.')
+param storageSasExpiry string = dateTimeAdd(utcNow(), 'P1Y')
+
 resource storageAccount 'Microsoft.Storage/storageAccounts@2025-08-01' existing = {
   name: storageAccountName
 }
-@description('Expiry (ISO8601) for the Front Door storage SAS. Defaults to 1 year from deployment; re-deploy to rotate.')
-param storageSasExpiry string = dateTimeAdd(utcNow(), 'P1Y')
-var storageAccountSasToken string|null = storageAccount.listAccountSas('2022-09-01', {
-  signedServices: 'b' // blob
-  signedResourceTypes: 'o' // object only (no container-level list/ops)
-  signedPermission: 'r' // read only (was read+list)
-  signedStart: '2025-01-01T00:00:00Z' // start date in the past
+
+// Service SAS scoped to the assets container: read only, HTTPS only, bounded expiry
+var storageAccountSasToken string = storageAccount.listServiceSas('2022-09-01', {
+  canonicalizedResource: '/blob/${storageAccountName}/${storageAccountAssetsContainerName}'
+  signedResource: 'c'
+  signedPermission: 'r'
   signedExpiry: storageSasExpiry
   signedProtocol: 'https'
-}).accountSasToken
+}).serviceSasToken
 
 resource frontDoorProfile 'Microsoft.Cdn/profiles@2025-06-01' = {
   name: frontDoorProfileName
