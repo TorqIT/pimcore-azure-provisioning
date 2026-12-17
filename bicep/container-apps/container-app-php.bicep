@@ -35,6 +35,7 @@ param ipSecurityRestrictions array
 param managedIdentityId string
 param isExternal bool
 
+@secure()
 param databasePasswordSecret object
 @secure()
 param databaseUrlSecret object
