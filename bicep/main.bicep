@@ -564,7 +564,8 @@ param n8nContainerAppCpuCores string = '0.25'
 param n8nContainerAppMemory string = '0.5Gi'
 param n8nContainerAppCustomDomains array = []
 // n8n lets whoever reaches a new instance first create its owner account, and its users can run code inside the
-// virtual network: restrict who can reach it. False limits ingress to the Container Apps environment.
+// virtual network: restrict who can reach it. False limits ingress to the Container Apps environment (no custom domains or
+// IP restrictions then, and external webhook callers can't reach it).
 param n8nContainerAppExternal bool = true
 // Same format as phpContainerAppIpSecurityRestrictions; include any systems that call n8n webhooks
 param n8nContainerAppIpSecurityRestrictions array = []

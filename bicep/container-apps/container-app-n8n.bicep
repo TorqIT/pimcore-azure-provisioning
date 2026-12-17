@@ -18,7 +18,7 @@ param memory string
 param minReplicas int
 param maxReplicas int
 param customDomains array
-@description('False limits ingress to the Container Apps environment, so the n8n editor is not reachable from outside it')
+@description('False limits ingress to the Container Apps environment, so the n8n editor is not reachable from outside it. Custom domains and ipSecurityRestrictions then do not apply.')
 param isExternal bool
 @description('Same format as the PHP app\'s ipSecurityRestrictions. Webhook callers must be allowed too.')
 param ipSecurityRestrictions array
