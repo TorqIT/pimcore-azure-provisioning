@@ -1,3 +1,5 @@
+#!/bin/bash
+
 . ./provisioning-scripts/runner-ip.sh
 
 RESOURCE_GROUP=$(jq -r '.parameters.resourceGroupName.value' $1)
@@ -28,9 +30,8 @@ fi
 
 KEY_VAULT_GENERATE_RANDOM_SECRETS=$(jq -r '.parameters.keyVaultGenerateRandomSecrets.value' $1) 
 if [ "${KEY_VAULT_GENERATE_RANDOM_SECRETS}" = true ]; then
-  # Undo the temporary access below however provisioning ends. When provision.sh sources this script, this runs
-  # when provision.sh exits. When the script runs on its own, the CI workflow still needs the role to set its own
-  # secrets afterwards, so only the firewall rule is removed and the next provision.sh run removes the role.
+  # Removes the temporary firewall rule however provisioning ends. When provision.sh sources this script, the
+  # trap runs when provision.sh exits, so its later Key Vault writes still get through.
   remove_key_vault_runner_access() {
     if [ -n "${KEY_VAULT_RUNNER_IP:-}" ]; then
       echo Removing network rule for this runner from the Key Vault firewall...
@@ -40,10 +41,6 @@ if [ "${KEY_VAULT_GENERATE_RANDOM_SECRETS}" = true ]; then
         --ip-address "$KEY_VAULT_RUNNER_IP" \
         --output none || true
     fi
-    if [ -n "${KEY_VAULT_SECRETS_OFFICER_ASSIGNMENT_ID:-}" ] && [ "${BASH_SOURCE[0]}" != "$0" ]; then
-      echo Removing the Key Vault Secrets Officer role from the current user...
-      az role assignment delete --ids "$KEY_VAULT_SECRETS_OFFICER_ASSIGNMENT_ID" --output none || true
-    fi
     if [ -n "${SERVICES_VM_KEY_DIR:-}" ]; then
       rm -rf "$SERVICES_VM_KEY_DIR"
     fi
@@ -52,14 +49,12 @@ if [ "${KEY_VAULT_GENERATE_RANDOM_SECRETS}" = true ]; then
 
   echo "Assigning Key Vault Secrets Officer role to current user..."
   PRINCIPAL_TYPE=$(az account show --query "user.type" -o tsv)
-  KEY_VAULT_SECRETS_OFFICER_ASSIGNMENT_ID=$(az deployment group create \
+  az deployment group create \
     --resource-group $KEY_VAULT_RESOURCE_GROUP_NAME \
     --template-file ./bicep/key-vault/key-vault-roles.bicep \
     --parameters \
       keyVaultName=$KEY_VAULT_NAME \
-      principalType=$PRINCIPAL_TYPE \
-    --query properties.outputs.roleAssignmentId.value \
-    --output tsv)
+      principalType=$PRINCIPAL_TYPE
 
   KEY_VAULT_RUNNER_IP=$(get_runner_ip)
   echo Adding temporary network rule to the Key Vault firewall...
@@ -130,4 +125,6 @@ if [ "${KEY_VAULT_GENERATE_RANDOM_SECRETS}" = true ]; then
   fi
 
   # TODO interactively prompt for other secrets
+
+  # TODO remove role assignment
 fi
