@@ -49,7 +49,7 @@ resource privateEndpointsSubnet 'Microsoft.Network/virtualNetworks/subnets@2022-
 }
 
 resource databaseServer 'Microsoft.DBforMySQL/flexibleServers@2023-12-30' = {
-  //checkov:skip=CKV_AZURE_53: public network access stays enabled by default for firewall-based integrations; set databasePublicNetworkAccess to Disabled per environment
+  //checkov:skip=CKV_AZURE_53: public network access stays enabled by default for firewall-based integrations; set databaseServerPublicNetworkAccess to Disabled per environment
   //checkov:skip=CKV_AZURE_94: geo-redundant backup is intentionally parameterizable; callers set this based on environment requirements
   //checkov:skip=CKV_AZURE_96: infrastructure encryption property does not exist on MySQL Flexible Server; check incorrectly applied from Azure SQL
   name: serverName

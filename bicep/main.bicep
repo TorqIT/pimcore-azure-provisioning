@@ -234,7 +234,7 @@ param databaseBackupsStorageAccountContainerName string = 'database'
 param databasePrivateEndpointName string = '${databaseServerName}-private-endpoint'
 // Set to Disabled once nothing connects through the public endpoint; the Container Apps use the private endpoint
 @allowed(['Enabled', 'Disabled'])
-param databasePublicNetworkAccess string = 'Enabled'
+param databaseServerPublicNetworkAccess string = 'Enabled'
 module database 'database/database.bicep' = if (!skipDatabase) {
   name: 'database'
   dependsOn: [virtualNetwork, backupVault, generalMetricAlertsActionGroup, criticalMetricAlertsActionGroup]
@@ -256,7 +256,7 @@ module database 'database/database.bicep' = if (!skipDatabase) {
     geoRedundantBackup: databaseGeoRedundantBackup
     privateDnsZoneForDatabaseId: privateDnsZones!.outputs.zoneIdForDatabase
     privateEndpointName: databasePrivateEndpointName
-    publicNetworkAccess: databasePublicNetworkAccess
+    publicNetworkAccess: databaseServerPublicNetworkAccess
 
     // Optional long-term backups
     longTermBackups: databaseLongTermBackups
@@ -641,5 +641,6 @@ param servicePrincipalName string = ''
 param keyVaultGenerateRandomSecrets bool = false
 param provisionServicePrincipal bool = true
 // DEPRECATED parameters
+param databasePublicNetworkAccess bool = false // replaced by databaseServerPublicNetworkAccess
 param waitForKeyVaultManualIntervention bool = false
 param localIpAddress string = ''

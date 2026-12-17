@@ -143,7 +143,7 @@
     // "Enabled" or "Disabled". The Container Apps use the private endpoint; disable public access once nothing
     // connects through the public endpoint (for example backup or sync jobs running outside the virtual network).
     // Default value is "Enabled".
-    "databasePublicNetworkAccess": {
+    "databaseServerPublicNetworkAccess": {
       "value": "Enabled"
     },
     "databaseBackupsStorageAccountName": {
