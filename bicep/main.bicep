@@ -345,6 +345,9 @@ param redisContainerAppName string
 param redisContainerAppCpuCores string = '0.25'
 param redisContainerAppMemory string = '0.5Gi'
 param redisContainerAppMaxMemorySetting string = '256mb'
+// Key Vault secret holding the Redis AUTH password. When set, Redis requires it and the PHP, supervisord
+// and init containers receive it as REDIS_PASSWORD; leave empty to run Redis without AUTH.
+param redisPasswordSecretName string = ''
 // Symfony/Pimcore runtime variables
 @allowed(['0', '1'])
 param appDebug string
@@ -432,6 +435,7 @@ module containerApps 'container-apps/container-apps.bicep' = {
     redisContainerAppCpuCores: redisContainerAppCpuCores
     redisContainerAppMemory: redisContainerAppMemory
     redisContainerAppMaxMemorySetting: redisContainerAppMaxMemorySetting
+    redisPasswordSecretName: redisPasswordSecretName
     storageAccountAssetsContainerName: storageAccountAssetsContainerName
     storageAccountContainerName: storageAccountContainerName
     storageAccountName: storageAccountName

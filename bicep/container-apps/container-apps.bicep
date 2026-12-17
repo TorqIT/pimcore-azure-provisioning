@@ -85,6 +85,7 @@ param redisContainerAppName string
 param redisContainerAppCpuCores string
 param redisContainerAppMemory string
 param redisContainerAppMaxMemorySetting string
+param redisPasswordSecretName string
 
 param appDebug string
 param appEnv string
@@ -217,6 +218,25 @@ module additionalSecretsModule './secrets/container-apps-additional-secrets.bice
     managedIdentityForKeyVaultId: managedIdentity.id
   }
 }
+// Optional Redis AUTH password, assumed to exist in Key Vault
+var provisionRedisPassword = !empty(redisPasswordSecretName)
+resource redisPasswordSecretInKeyVault 'Microsoft.KeyVault/vaults/secrets@2023-07-01' existing = if (provisionRedisPassword) {
+  parent: keyVault
+  name: redisPasswordSecretName
+}
+var redisPasswordSecret = provisionRedisPassword ? {
+  name: 'redis-password'
+  keyVaultUrl: redisPasswordSecretInKeyVault!.properties.secretUri
+  identity: managedIdentity.id
+} : {}
+var redisPasswordSecrets = provisionRedisPassword ? [redisPasswordSecret] : []
+var redisPasswordEnvVars = provisionRedisPassword ? [
+  {
+    name: 'REDIS_PASSWORD'
+    secretRef: redisPasswordSecret.name
+  }
+] : []
+var additionalSecretsWithRedis = concat(additionalSecretsModule.outputs.secrets, redisPasswordSecrets)
 // Optional Portal Engine secrets
 resource portalEngineStorageAccount 'Microsoft.Storage/storageAccounts@2023-05-01' existing = if (provisionForPortalEngine) {
   name: portalEngineStorageAccountName
@@ -250,7 +270,7 @@ module environmentVariables 'container-apps-env-variables.bicep' = {
     storageAccountAssetsContainerName: storageAccountAssetsContainerName
     storageAccountKeySecretRefName: storageAccountKeySecretRefName
     
-    additionalEnvVars: concat(additionalEnvVars, additionalSecretsModule.outputs.envVars)
+    additionalEnvVars: concat(additionalEnvVars, additionalSecretsModule.outputs.envVars, redisPasswordEnvVars)
 
     // Optional Portal Engine provisioning
     provisionPortalEngine: provisionForPortalEngine
@@ -284,7 +304,7 @@ module initContainerAppJob 'container-app-job-init.bicep' = if (provisionInit) {
     managedIdentityId: managedIdentity.id
     keyVaultName: keyVaultName
     pimcoreAdminPasswordSecretName: pimcoreAdminPasswordSecretName
-    additionalSecrets: additionalSecretsModule.outputs.secrets
+    additionalSecrets: additionalSecretsWithRedis
     additionalVolumesAndMounts: additionalVolumesAndMounts
     
     // Optional Portal Engine provisioning
@@ -336,7 +356,7 @@ module phpContainerApp 'container-app-php.bicep' = {
     databasePasswordSecret: databasePasswordSecret
     databaseUrlSecret: databaseUrlSecret
     storageAccountKeySecret: storageAccountKeySecret
-    additionalSecrets: additionalSecretsModule.outputs.secrets
+    additionalSecrets: additionalSecretsWithRedis
     additionalVolumesAndMounts: additionalVolumesAndMounts
 
     // Optional Portal Engine provisioning
@@ -371,7 +391,7 @@ module supervisordContainerApp 'container-app-supervisord.bicep' = {
     databasePasswordSecret: databasePasswordSecret
     databaseUrlSecret: databaseUrlSecret
     storageAccountKeySecret: storageAccountKeySecret
-    additionalSecrets: additionalSecretsModule.outputs.secrets
+    additionalSecrets: additionalSecretsWithRedis
     additionalVolumesAndMounts: additionalVolumesAndMounts
     internalIngress: supervisordContainerAppInternalIngress
 
@@ -391,6 +411,8 @@ module redisContainerApp 'container-app-redis.bicep' = {
     cpuCores: redisContainerAppCpuCores
     memory: redisContainerAppMemory
     maxMemorySetting: redisContainerAppMaxMemorySetting
+    passwordSecret: redisPasswordSecret
+    managedIdentityId: managedIdentity.id
   }
 }
 
