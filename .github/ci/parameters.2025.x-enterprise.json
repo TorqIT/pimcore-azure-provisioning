@@ -112,13 +112,13 @@
       "value": "Standard_D2als_v6"
     },
     "appDebug": {
-      "value": "1"
+      "value": "0"
     },
     "appEnv": {
       "value": "test_env"
     },
     "pimcoreDev": {
-      "value": "1"
+      "value": "0"
     },
     "pimcoreEnvironment": {
       "value": "dev"

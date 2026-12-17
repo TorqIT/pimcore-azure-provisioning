@@ -115,13 +115,13 @@
       "value": "pim-2026x-azure-services-ci"
     },
     "appDebug": {
-      "value": "1"
+      "value": "0"
     },
     "appEnv": {
       "value": "test_env"
     },
     "pimcoreDev": {
-      "value": "1"
+      "value": "0"
     },
     "pimcoreEnvironment": {
       "value": "dev"
