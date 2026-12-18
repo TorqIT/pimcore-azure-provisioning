@@ -70,6 +70,12 @@
     "virtualNetworkDatabaseSubnetAddressSpace": {
       "value": "10.0.2.0/28"
     },
+    // Whether to attach Network Security Groups to the Container Apps and Private Endpoints subnets.
+    // The Container Apps NSG allows HTTP and HTTPS in from the internet; everything else uses Azure's
+    // default rules. The NSG names default to "<virtualNetworkName>-<subnet name>-nsg".
+    "virtualNetworkProvisionNetworkSecurityGroups": {
+      "value": true
+    },
     // Storage Account in which the persistent Pimcore files will be stored (e.g. assets)
     "storageAccountName": {
       "value": "mystorageaccount"

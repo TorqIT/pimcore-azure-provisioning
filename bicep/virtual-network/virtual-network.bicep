@@ -29,6 +29,10 @@ param servicesVmSubnetName string
 @description('Address space to allocate for the services VM. Note that a subnet of at least /29 is required.')
 param servicesVmSubnetAddressSpace string
 
+param provisionNetworkSecurityGroups bool
+param containerAppsSubnetNetworkSecurityGroupName string
+param privateEndpointsSubnetNetworkSecurityGroupName string
+
 resource virtualNetwork 'Microsoft.Network/virtualNetworks@2023-11-01' = {
   name: virtualNetworkName
   location: location
@@ -42,6 +46,43 @@ resource virtualNetwork 'Microsoft.Network/virtualNetworks@2023-11-01' = {
   // VERY IMPORTANT - the subnets property is deliberately excluded so that any subnets
   // that are not managed in the list below are untouched. Adding subnets: [] would result
   // in the existing subnets on the VNet being destroyed.
+}
+
+// NETWORK SECURITY GROUPS
+// The default rules already allow traffic within the VNet, Azure Load Balancer probes and all outbound
+// traffic, which is everything else the Container Apps environment needs.
+resource containerAppsSubnetNetworkSecurityGroup 'Microsoft.Network/networkSecurityGroups@2023-11-01' = if (provisionNetworkSecurityGroups) {
+  name: containerAppsSubnetNetworkSecurityGroupName
+  location: location
+  properties: {
+    securityRules: [
+      {
+        // Client ingress, per https://learn.microsoft.com/en-us/azure/container-apps/firewall-integration.
+        // 31080 and 31443 are the ports the environment's edge proxy listens on behind its load balancer.
+        // Microsoft lists the subnet and, for Consumption-only environments, the environment's static IP as
+        // destinations; '*' covers both without needing the static IP before the environment exists.
+        name: 'AllowContainerAppsIngress'
+        properties: {
+          priority: 100
+          direction: 'Inbound'
+          access: 'Allow'
+          protocol: 'Tcp'
+          sourceAddressPrefix: 'Internet'
+          sourcePortRange: '*'
+          destinationAddressPrefix: '*'
+          destinationPortRanges: ['80', '443', '31080', '31443']
+        }
+      }
+    ]
+  }
+}
+
+resource privateEndpointsSubnetNetworkSecurityGroup 'Microsoft.Network/networkSecurityGroups@2023-11-01' = if (provisionNetworkSecurityGroups) {
+  name: privateEndpointsSubnetNetworkSecurityGroupName
+  location: location
+  properties: {
+    securityRules: []
+  }
 }
 
 // SUBNETS
@@ -63,6 +104,9 @@ resource containerAppsSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-11-
     natGateway: containerAppsEnvironmentUseWorkloadProfiles ? {
       id: natGateway!.outputs.natGatewayId 
     }: null
+    networkSecurityGroup: provisionNetworkSecurityGroups ? {
+      id: containerAppsSubnetNetworkSecurityGroup.id
+    } : null
     serviceEndpoints: [
       {
         service: 'Microsoft.Storage'
@@ -80,6 +124,9 @@ resource privateEndpointsSubnet 'Microsoft.Network/virtualNetworks/subnets@2023-
   dependsOn: [containerAppsSubnet]
   properties: {
     addressPrefix: privateEndpointsSubnetAddressSpace
+    networkSecurityGroup: provisionNetworkSecurityGroups ? {
+      id: privateEndpointsSubnetNetworkSecurityGroup.id
+    } : null
   }
 }
 

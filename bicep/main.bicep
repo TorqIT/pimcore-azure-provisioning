@@ -16,6 +16,10 @@ param virtualNetworkPrivateEndpointsSubnetName string = 'private-endpoints'
 param virtualNetworkPrivateEndpointsSubnetAddressSpace string = '10.0.5.0/28'
 param virtualNetworkContainerAppsSubnetNatGatewayName string = '${containerAppsEnvironmentName}-nat-gw'
 param virtualNetworkContainerAppsSubnetNatGatewayPublicIpName string = '${virtualNetworkContainerAppsSubnetNatGatewayName}-pip'
+@description('Whether to attach Network Security Groups to the Container Apps and Private Endpoints subnets.')
+param virtualNetworkProvisionNetworkSecurityGroups bool = false
+param virtualNetworkContainerAppsSubnetNetworkSecurityGroupName string = '${virtualNetworkName}-${virtualNetworkContainerAppsSubnetName}-nsg'
+param virtualNetworkPrivateEndpointsSubnetNetworkSecurityGroupName string = '${virtualNetworkName}-${virtualNetworkPrivateEndpointsSubnetName}-nsg'
 module virtualNetwork 'virtual-network/virtual-network.bicep' = if (fullProvision && virtualNetworkResourceGroupName == resourceGroup().name) {
   name: 'virtual-network'
   params: {
@@ -40,6 +44,10 @@ module virtualNetwork 'virtual-network/virtual-network.bicep' = if (fullProvisio
     provisionN8N: provisionN8N
     n8nDatabaseSubnetName: n8nVirtualNetworkDatabaseSubnetName
     n8nDatabaseSubnetAddressSpace: n8nVirtualNetworkDatabaseSubnetAddressSpace
+    // Optional Network Security Groups on the Container Apps and Private Endpoints subnets
+    provisionNetworkSecurityGroups: virtualNetworkProvisionNetworkSecurityGroups
+    containerAppsSubnetNetworkSecurityGroupName: virtualNetworkContainerAppsSubnetNetworkSecurityGroupName
+    privateEndpointsSubnetNetworkSecurityGroupName: virtualNetworkPrivateEndpointsSubnetNetworkSecurityGroupName
   }
 }
 
