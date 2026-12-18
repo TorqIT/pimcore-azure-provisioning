@@ -26,6 +26,15 @@
     "keyVaultResourceGroupName": {
       "value": "my-key-vault-resource-group"
     },
+    // Whether to send the Key Vault's audit logs to the environment's Log Analytics workspace, and how
+    // many days to keep them. Applies only when the Key Vault is in the same resource group as the rest
+    // of the environment, and only on a full provision.
+    "keyVaultAuditLogs": {
+      "value": true
+    },
+    "keyVaultAuditLogsRetentionDays": {
+      "value": 90
+    },
     // Set this to true on initial provisioning to pause the scripts, allowing you to add any necessary secrets
     // to the Key Vault required by the rest of the process
     "waitForKeyVaultManualIntervention": {
