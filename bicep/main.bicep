@@ -119,10 +119,19 @@ module containerRegistry './container-registry/container-registry.bicep' = if (f
 // TODO remove once all clients are moved over to use this model - relic of previously using the Backup Vault for Storage Accounts only
 param storageAccountBackupVaultName string = '${storageAccountName}-backup-vault'
 param backupVaultName string = storageAccountBackupVaultName
+// Keeps deleted backups recoverable for the retention period. A vault with soft-deleted backups can't be deleted
+// until they expire. AlwaysOn can't be turned off again.
+@allowed(['On', 'Off', 'AlwaysOn'])
+param backupVaultSoftDeleteState string = 'On'
+@minValue(14)
+@maxValue(180)
+param backupVaultSoftDeleteRetentionDays int = 14
 module backupVault 'backup-vault/backup-vault.bicep' = if (fullProvision && storageAccountLongTermBackups) {
   name: 'backup-vault'
   params: {
     name: backupVaultName
+    softDeleteState: backupVaultSoftDeleteState
+    softDeleteRetentionDays: backupVaultSoftDeleteRetentionDays
   }
 }
 
