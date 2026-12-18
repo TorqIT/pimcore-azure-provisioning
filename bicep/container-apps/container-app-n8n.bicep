@@ -5,9 +5,6 @@ param storageAccountName string
 param storageAccountKey string
 param storageAccountFileShareName string
 
-param keyVaultName string
-param managedIdentityForKeyVaultId string
-
 param containerAppsEnvironmentName string
 param containerAppsEnvironmentStorageMountName string
 param volumeName string
@@ -22,7 +19,8 @@ param customDomains array
 param databaseServerName string
 param databaseName string
 param databaseUser string
-param databasePasswordSecretName string
+@secure()
+param databasePassword string
 
 param webhookUrl string
 
@@ -95,17 +93,9 @@ var envVars = [
   }
 ]
 
-resource keyVault 'Microsoft.KeyVault/vaults@2023-07-01' existing = {
-  name: keyVaultName
-}
-resource databasePasswordInKeyVault 'Microsoft.KeyVault/vaults/secrets@2024-04-01-preview' existing = {
-  parent: keyVault
-  name: databasePasswordSecretName
-}
 var databasePasswordSecret = {
   name: 'database-password'
-  keyVaultUrl: databasePasswordInKeyVault.properties.secretUri
-  identity: managedIdentityForKeyVaultId
+  value: databasePassword
 }
 
 var probes = [
@@ -150,11 +140,9 @@ resource n8nContainerApp 'Microsoft.App/containerApps@2024-10-02-preview' = {
   name: containerAppName
   dependsOn: [storageMount]
   location: location
+  // n8n runs code that its users write, so it holds no managed identity; its secrets are set at deployment
   identity: {
-    type: 'UserAssigned'
-    userAssignedIdentities: {
-      '${managedIdentityForKeyVaultId}': {}
-    }
+    type: 'None'
   }
   properties: {
     managedEnvironmentId: containerAppsEnvironment.id
