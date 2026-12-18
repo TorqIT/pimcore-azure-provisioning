@@ -151,10 +151,23 @@
     "containerAppsEnvironmentName": {
       "value": "my-container-apps-environment"
     },
-    // Whether the PHP (web) container should be available on the public internet. If false,
-    // it will be restricted to be only accessible within the configured Virtual Network.
+    // Whether the Container Apps environment is reachable from the public internet. If false, the PHP (web)
+    // container and every other app in the environment (n8n included) are only reachable within the configured
+    // Virtual Network. Default value is true.
     "phpContainerAppExternal": {
       "value": true
+    },
+    // Only used when provisionN8N is true. If true, n8n accepts traffic only from other apps in the Container Apps
+    // environment, not from the Virtual Network or the internet, so leave n8nContainerAppCustomDomains and
+    // n8nContainerAppIpSecurityRestrictions empty. Default value is false.
+    "n8nContainerAppIngressLimitedToEnvironment": {
+      "value": false
+    },
+    // Only used when provisionN8N is true. IP rules for who can reach n8n, in the same format as
+    // phpContainerAppIpSecurityRestrictions, e.g. [{ "name": "Office", "action": "Allow", "ipAddressRange": "203.0.113.0/24" }].
+    // Include any systems that call n8n webhooks. Default value is [] (no restrictions).
+    "n8nContainerAppIpSecurityRestrictions": {
+      "value": []
     },
     "phpContainerAppName": {
       "value": "my-web-container-app"

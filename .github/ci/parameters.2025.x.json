@@ -194,8 +194,8 @@
     "n8nContainerAppName": {
       "value": "pim-2025x-azure-n8n-ci"
     },
-    "n8nContainerAppExternal": {
-      "value": false
+    "n8nContainerAppIngressLimitedToEnvironment": {
+      "value": true
     },
     "n8nContainerAppMinReplicas": {
       "value": 0

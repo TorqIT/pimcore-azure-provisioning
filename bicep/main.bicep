@@ -292,6 +292,8 @@ param initContainerAppJobReplicaTimeoutSeconds int = 600
 param initContainerAppJobRunPimcoreInstall bool = false
 param pimcoreAdminPasswordSecretName string = 'pimcore-admin-password'
 // PHP ("web") Container App 
+// False makes the whole Container Apps environment internal: the PHP app and every other app in it, n8n included,
+// are then reachable only from the virtual network
 param phpContainerAppExternal bool = true
 param phpContainerAppName string
 param phpContainerAppImageName string = 'php'
@@ -479,7 +481,7 @@ module containerApps 'container-apps/container-apps.bicep' = {
     n8nContainerAppMaxReplicas: n8nContainerAppMaxReplicas
     n8nContainerAppMinReplicas: n8nContainerAppMinReplicas
     n8nContainerAppCustomDomains: n8nContainerAppCustomDomains
-    n8nContainerAppExternal: n8nContainerAppExternal
+    n8nContainerAppIngressLimitedToEnvironment: n8nContainerAppIngressLimitedToEnvironment
     n8nContainerAppIpSecurityRestrictions: n8nContainerAppIpSecurityRestrictions
     n8nContainerAppsEnvironmentStorageMountName: n8nContainerAppStorageMountName
     n8nDatabaseServerName: n8nDatabaseServerName
@@ -564,9 +566,11 @@ param n8nContainerAppCpuCores string = '0.25'
 param n8nContainerAppMemory string = '0.5Gi'
 param n8nContainerAppCustomDomains array = []
 // n8n lets whoever reaches a new instance first create its owner account, and its users can run code inside the
-// virtual network: restrict who can reach it. False limits ingress to the Container Apps environment (no custom domains or
-// IP restrictions then, and external webhook callers can't reach it).
-param n8nContainerAppExternal bool = true
+// virtual network: restrict who can reach it. True accepts traffic only from other apps in the Container Apps environment,
+// not from the virtual network or the internet, so custom domains, IP restrictions and outside webhook callers don't work.
+// This is narrower than phpContainerAppExternal = false, which keeps every app in the environment reachable from the
+// virtual network.
+param n8nContainerAppIngressLimitedToEnvironment bool = false
 // Same format as phpContainerAppIpSecurityRestrictions; include any systems that call n8n webhooks
 param n8nContainerAppIpSecurityRestrictions array = []
 param n8nContainerAppMinReplicas int = 1

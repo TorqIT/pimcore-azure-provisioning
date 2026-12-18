@@ -120,7 +120,7 @@ param n8nContainerAppMemory string
 param n8nContainerAppMinReplicas int
 param n8nContainerAppMaxReplicas int
 param n8nContainerAppCustomDomains array
-param n8nContainerAppExternal bool
+param n8nContainerAppIngressLimitedToEnvironment bool
 param n8nContainerAppIpSecurityRestrictions array
 param n8nContainerAppsEnvironmentStorageMountName string
 param n8nStorageAccountFileShareName string
@@ -412,7 +412,7 @@ module n8nContainerApp './container-app-n8n.bicep' = if (provisionN8N) {
     minReplicas: n8nContainerAppMinReplicas
     maxReplicas: n8nContainerAppMaxReplicas
     customDomains: n8nContainerAppCustomDomains
-    isExternal: n8nContainerAppExternal
+    ingressLimitedToEnvironment: n8nContainerAppIngressLimitedToEnvironment
     ipSecurityRestrictions: n8nContainerAppIpSecurityRestrictions
     volumeName: n8nContainerAppVolumeName
     keyVaultName: keyVaultName
