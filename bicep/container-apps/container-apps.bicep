@@ -411,15 +411,13 @@ module n8nContainerApp './container-app-n8n.bicep' = if (provisionN8N) {
     maxReplicas: n8nContainerAppMaxReplicas
     customDomains: n8nContainerAppCustomDomains
     volumeName: n8nContainerAppVolumeName
-    keyVaultName: keyVaultName
-    managedIdentityForKeyVaultId: managedIdentity.id
     storageAccountName: n8nStorageAccountName
     storageAccountKey: n8nStorageAccount!.listKeys().keys[0].value
     storageAccountFileShareName: n8nStorageAccountFileShareName
     databaseServerName: n8nDatabaseServerName
     databaseName: n8nDatabaseName
     databaseUser: n8nDatabaseAdminUser
-    databasePasswordSecretName: n8nDatabaseAdminPasswordSecretName
+    databasePassword: keyVault.getSecret(n8nDatabaseAdminPasswordSecretName)
     webhookUrl: n8nWebhookUrl
 
     // Optional scaling rules
