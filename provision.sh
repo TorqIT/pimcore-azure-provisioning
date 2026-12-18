@@ -2,6 +2,8 @@
 
 set -e
 
+. ./provisioning-scripts/key-vault-runner-access.sh
+
 RESOURCE_GROUP=$(jq -r '.parameters.resourceGroupName.value' $1)
 LOCATION=$(jq -r '.parameters.location.value' $1)
 
@@ -50,10 +52,25 @@ then
       echo "ERROR: KEY_VAULT_NAME is not set; refusing to create a service principal with nowhere to store its secret." >&2
       exit 1
     fi
+    # main.bicep redeploys the Key Vault without IP rules, so open it to this runner again, and wait until the
+    # runner can reach it before creating a service principal whose only copy of the secret goes there
+    grant_temporary_key_vault_secrets_officer
+    add_key_vault_runner_rule
+    wait_for_key_vault_access
     SP_JSON=$(az ad sp create-for-rbac --display-name $SERVICE_PRINCIPAL_NAME --output json)
     SP_APP_ID=$(echo "$SP_JSON" | jq -r '.appId')
     SP_PASSWORD=$(echo "$SP_JSON" | jq -r '.password')
-    if ! az keyvault secret set --vault-name "$KEY_VAULT_NAME" --name "deploy-sp-password" --file <(printf '%s' "$SP_PASSWORD") --output none; then
+    SP_PASSWORD_STORED=false
+    for attempt in 1 2 3; do
+      if az keyvault secret set --vault-name "$KEY_VAULT_NAME" --name "deploy-sp-password" --file <(printf '%s' "$SP_PASSWORD") --output none; then
+        SP_PASSWORD_STORED=true
+        break
+      fi
+      if [ $attempt -lt 3 ]; then
+        sleep 30
+      fi
+    done
+    if [ "$SP_PASSWORD_STORED" != true ]; then
       unset SP_JSON SP_PASSWORD
       echo "ERROR: failed to store the service principal secret in Key Vault '$KEY_VAULT_NAME'." >&2
       exit 1

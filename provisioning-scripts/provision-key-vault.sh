@@ -1,6 +1,6 @@
 #!/bin/bash
 
-. ./provisioning-scripts/runner-ip.sh
+. ./provisioning-scripts/key-vault-runner-access.sh
 
 RESOURCE_GROUP=$(jq -r '.parameters.resourceGroupName.value' $1)
 LOCATION=$(jq -r '.parameters.location.value' $1)
@@ -30,23 +30,6 @@ fi
 
 KEY_VAULT_GENERATE_RANDOM_SECRETS=$(jq -r '.parameters.keyVaultGenerateRandomSecrets.value' $1) 
 if [ "${KEY_VAULT_GENERATE_RANDOM_SECRETS}" = true ]; then
-  # Removes the temporary firewall rule however provisioning ends. When provision.sh sources this script, the
-  # trap runs when provision.sh exits, so its later Key Vault writes still get through.
-  remove_key_vault_runner_access() {
-    if [ -n "${KEY_VAULT_RUNNER_IP:-}" ]; then
-      echo Removing network rule for this runner from the Key Vault firewall...
-      az keyvault network-rule remove \
-        --name $KEY_VAULT_NAME \
-        --resource-group $KEY_VAULT_RESOURCE_GROUP_NAME \
-        --ip-address "$KEY_VAULT_RUNNER_IP" \
-        --output none || true
-    fi
-    if [ -n "${SERVICES_VM_KEY_DIR:-}" ]; then
-      rm -rf "$SERVICES_VM_KEY_DIR"
-    fi
-  }
-  trap remove_key_vault_runner_access EXIT
-
   echo "Assigning Key Vault Secrets Officer role to current user..."
   PRINCIPAL_TYPE=$(az account show --query "user.type" -o tsv)
   az deployment group create \
@@ -56,13 +39,7 @@ if [ "${KEY_VAULT_GENERATE_RANDOM_SECRETS}" = true ]; then
       keyVaultName=$KEY_VAULT_NAME \
       principalType=$PRINCIPAL_TYPE
 
-  KEY_VAULT_RUNNER_IP=$(get_runner_ip)
-  echo Adding temporary network rule to the Key Vault firewall...
-  az keyvault network-rule add \
-    --name $KEY_VAULT_NAME \
-    --resource-group $KEY_VAULT_RESOURCE_GROUP_NAME \
-    --ip-address "$KEY_VAULT_RUNNER_IP" \
-    --output none
+  add_key_vault_runner_rule
 
   SECRETS=("databasePassword" "pimcore-admin-password" "kernel-secret" "mercure-jwt" "n8n-db-password" "agent-server-admin-token")
   for secret in "${SECRETS[@]}"; do
