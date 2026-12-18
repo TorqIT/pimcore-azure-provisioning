@@ -149,6 +149,12 @@
     "databaseGeoRedundantBackup": {
       "value": false
     },
+    // "Enabled" or "Disabled". The Container Apps use the private endpoint; disable public access once nothing
+    // connects through the public endpoint (for example backup or sync jobs running outside the virtual network).
+    // Default value is "Enabled".
+    "databaseServerPublicNetworkAccess": {
+      "value": "Enabled"
+    },
     "databaseBackupsStorageAccountName": {
       "value": "my-database-backup-storage-account"
     },
