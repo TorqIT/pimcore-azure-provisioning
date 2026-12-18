@@ -38,6 +38,9 @@
     "virtualNetworkPrivateEndpointsSubnetName": {
       "value": "private-endpoints"
     },
+    "virtualNetworkProvisionNetworkSecurityGroups": {
+      "value": true
+    },
     "storageAccountName": {
       "value": "pim2026xazuresaci"
     },
