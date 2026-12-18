@@ -224,6 +224,12 @@
     "redisContainerAppMemory": {
       "value": "0.5Gi"
     },
+    // The name of the secret in the Key Vault holding a Redis password. When set, Redis requires AUTH and the
+    // PHP, supervisord and init containers receive the password as REDIS_PASSWORD, so set it only once your
+    // Pimcore Redis configuration sends that password. Leave empty to run Redis without a password.
+    "redisPasswordSecretName": {
+      "value": ""
+    },
     // The following values are the common environment variables used by Pimcore. These will
     // be applied to both the PHP and supervisord containers.
 
