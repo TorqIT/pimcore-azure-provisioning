@@ -64,6 +64,19 @@ resource keyVault 'Microsoft.KeyVault/vaults@2024-04-01-preview' existing = {
   name: keyVaultName
   scope: resourceGroup(keyVaultResourceGroupName)
 }
+@description('Whether to send the Key Vault\'s audit logs (who read or changed which secret, key or certificate) to the Log Analytics workspace.')
+param keyVaultAuditLogs bool = true
+@description('How long to keep the Key Vault audit logs. Set on the workspace\'s AzureDiagnostics table, which other diagnostic settings may share.')
+param keyVaultAuditLogsRetentionDays int = 90
+module keyVaultAuditLogsModule './key-vault/key-vault-audit-logs.bicep' = if (fullProvision && keyVaultAuditLogs && keyVaultResourceGroupName == resourceGroup().name) {
+  name: 'key-vault-audit-logs'
+  dependsOn: [keyVaultModule, logAnalyticsWorkspace]
+  params: {
+    keyVaultName: keyVaultName
+    logAnalyticsWorkspaceName: logAnalyticsWorkspaceName
+    retentionInDays: keyVaultAuditLogsRetentionDays
+  }
+}
 
 param privateDnsZonesResourceGroupName string = resourceGroup().name
 param privateDnsZoneForDatabaseName string = 'privatelink.mysql.database.azure.com'
