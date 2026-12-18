@@ -221,6 +221,9 @@
     "n8nContainerAppName": {
       "value": "pim-2026x-ent-azure-n8n-ci"
     },
+    "n8nContainerAppIngressLimitedToEnvironment": {
+      "value": true
+    },
     "n8nContainerAppMinReplicas": {
       "value": 0
     },
