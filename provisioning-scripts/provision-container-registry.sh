@@ -1,13 +1,18 @@
+. ./provisioning-scripts/runner-ip.sh
+
 RESOURCE_GROUP=$(jq -r '.parameters.resourceGroupName.value' $1)
 LOCATION=$(jq -r '.parameters.location.value' $1)
 CONTAINER_REGISTRY_NAME=$(jq -r '.parameters.containerRegistryName.value' $1)
 CONTAINER_REGISTRY_SKU=$(jq -r '.parameters.containerRegistrySku.value // empty' $1)
+if [ "$CONTAINER_REGISTRY_SKU" == "Premium" ]; then
+  CONTAINER_REGISTRY_RUNNER_IP=$(get_runner_ip)
+fi
 
 set +e
   echo "Checking for existence of Container Registry..."
   if [ "$CONTAINER_REGISTRY_SKU" == "Premium" ]; then
     echo Adding temporary network rule to the Container Registry firewall...
-    az acr network-rule add -n $CONTAINER_REGISTRY_NAME --ip-address $(curl ipinfo.io/ip)
+    az acr network-rule add -n $CONTAINER_REGISTRY_NAME --ip-address "$CONTAINER_REGISTRY_RUNNER_IP"
     # Sleep 30 seconds to allow network rule to propagate
     sleep 30
   fi
@@ -17,7 +22,7 @@ set +e
   resultCode=$?
   if [ "$CONTAINER_REGISTRY_SKU" == "Premium" ]; then
     echo Removing temporary network rule from the Container Registry firewall...
-    az acr network-rule remove -n $CONTAINER_REGISTRY_NAME --ip-address $(curl ipinfo.io/ip)
+    az acr network-rule remove -n $CONTAINER_REGISTRY_NAME --ip-address "$CONTAINER_REGISTRY_RUNNER_IP"
   fi
 set -e
 
