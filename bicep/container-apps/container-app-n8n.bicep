@@ -89,6 +89,11 @@ var envVars = [
     name: 'DB_POSTGRESDB_SCHEMA'
     value: 'public'
   }
+  // Verifies the server certificate against Node's bundled root CAs, which include Azure's
+  {
+    name: 'DB_POSTGRESDB_SSL_ENABLED'
+    value: 'true'
+  }
   {
     name: 'WEBHOOK_URL'
     value: webhookUrl

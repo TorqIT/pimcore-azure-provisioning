@@ -75,11 +75,11 @@ resource postgresDatabase 'Microsoft.DBforPostgreSQL/flexibleServers@2025-08-01'
     name: databaseName
   }
 
-  resource serverParameters 'configurations' = {
+  resource requireSecureTransport 'configurations' = {
     name: 'require_secure_transport'
     properties: {
       source: 'user-override'
-      value: 'OFF'
+      value: 'ON'
     }
   }
 }
