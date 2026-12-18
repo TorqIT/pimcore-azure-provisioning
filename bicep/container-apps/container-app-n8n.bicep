@@ -91,6 +91,24 @@ var envVars = [
     name: 'WEBHOOK_URL'
     value: webhookUrl
   }
+  // Keep workflows from reading the container's environment variables, the database password included, and its files.
+  // n8n 2.0 makes these its defaults.
+  {
+    name: 'N8N_BLOCK_ENV_ACCESS_IN_NODE'
+    value: 'true'
+  }
+  {
+    name: 'NODES_EXCLUDE'
+    value: '["n8n-nodes-base.executeCommand","n8n-nodes-base.localFileTrigger"]'
+  }
+  {
+    name: 'N8N_RESTRICT_FILE_ACCESS_TO'
+    value: '/home/node/.n8n-files'
+  }
+  {
+    name: 'N8N_GIT_NODE_DISABLE_BARE_REPOS'
+    value: 'true'
+  }
 ]
 
 var databasePasswordSecret = {
